@@ -171,14 +171,16 @@ onUnmounted(() => {
       @complete-quest="handleCompleteQuest"
     />
 
-    <section class="final-cta section-shell">
-      <div class="ring-field" aria-hidden="true"></div>
-      <p class="section-kicker">Begin Your Ascension</p>
-      <h2>Ready To Awaken?</h2>
-      <p>Join thousands of players who have turned their habits into power. Your system is waiting to be activated.</p>
-      <a class="primary-button" href="#register" @click.prevent="handleNavigate('register')">
-        Start Your Journey <span aria-hidden="true">></span>
-      </a>
+    <section class="final-cta section-shell min-h-[460px] grid place-items-center text-center overflow-hidden relative">
+      <div class="ring-field absolute w-[min(80vw,820px)] aspect-square border border-cyan/10 rounded-full before:content-[''] before:absolute before:inset-[14%] before:border before:border-violet/10 before:rounded-full" aria-hidden="true"></div>
+      <div class="relative z-10">
+        <p class="section-kicker mb-4 text-violet font-bold text-xs tracking-[2.4px] uppercase">Begin Your Ascension</p>
+        <h2 class="mb-4 text-text text-4xl md:text-5xl font-black tracking-[3.36px]">Ready To Awaken?</h2>
+        <p class="max-w-[700px] mx-auto mb-9 text-muted text-lg md:text-xl leading-relaxed">Join thousands of players who have turned their habits into power. Your system is waiting to be activated.</p>
+        <a class="primary-button" href="#register" @click.prevent="handleNavigate('register')">
+          Start Your Journey <span aria-hidden="true">></span>
+        </a>
+      </div>
     </section>
   </main>
 
