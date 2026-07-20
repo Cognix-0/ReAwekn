@@ -2,8 +2,15 @@
 import { ref, reactive } from 'vue'
 import type { RegistrationPayload } from '../types'
 
+const props = withDefaults(defineProps<{
+  showClose?: boolean
+}>(), {
+  showClose: false
+})
+
 const emit = defineEmits<{
   (e: 'submit', payload: RegistrationPayload & { mode: 'login' | 'register' }): void
+  (e: 'close'): void
 }>()
 
 const authMode = ref<'login' | 'register'>('login')
@@ -70,6 +77,17 @@ function handleSubmit() {
 
 <template>
   <form class="register-panel auth-panel" :class="{ submitted: isSubmitted }" id="register" @submit.prevent="handleSubmit">
+    <!-- Close Button -->
+    <button
+      v-if="props.showClose"
+      class="auth-close-btn"
+      type="button"
+      aria-label="Close authorization window"
+      @click="emit('close')"
+    >
+      ✕
+    </button>
+
     <!-- HUD Corner Brackets -->
     <div class="hud-bracket tl" aria-hidden="true"></div>
     <div class="hud-bracket tr" aria-hidden="true"></div>

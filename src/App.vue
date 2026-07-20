@@ -70,6 +70,7 @@ const playerStats = reactive<PlayerStats>({
 })
 
 const activeSection = ref('status')
+const isAuthModalOpen = ref(false)
 
 function handleGainXp(amount: number) {
   playerStats.currentXp += amount
@@ -95,16 +96,27 @@ function handleCompleteQuest() {
   }
 }
 
-function handleRegistration(payload: RegistrationPayload) {
-  console.log('Player Registered:', payload.email)
+function handleRegistration(payload: RegistrationPayload & { mode?: 'login' | 'register' }) {
+  console.log('Player Authentication/Registration:', payload.email, payload.mode)
   handleGainXp(500)
 }
 
-function scrollToSection(sectionId: string) {
+function handleNavigate(sectionId: string) {
+  if (sectionId === 'register') {
+    isAuthModalOpen.value = true
+    return
+  }
+
   activeSection.value = sectionId
   const element = document.getElementById(sectionId)
   if (element) {
     element.scrollIntoView({ behavior: 'smooth' })
+  }
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && isAuthModalOpen.value) {
+    isAuthModalOpen.value = false
   }
 }
 
@@ -127,10 +139,12 @@ function updateActiveSectionOnScroll() {
 
 onMounted(() => {
   window.addEventListener('scroll', updateActiveSectionOnScroll, { passive: true })
+  window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', updateActiveSectionOnScroll)
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
@@ -138,11 +152,11 @@ onUnmounted(() => {
   <HeaderNav
     :links="navLinks"
     :active-section="activeSection"
-    @navigate="scrollToSection"
+    @navigate="handleNavigate"
   />
 
   <main>
-    <HeroSection @navigate="scrollToSection">
+    <HeroSection @navigate="handleNavigate">
       <template #form>
         <RegistrationForm @submit="handleRegistration" />
       </template>
@@ -162,11 +176,28 @@ onUnmounted(() => {
       <p class="section-kicker">Begin Your Ascension</p>
       <h2>Ready To Awaken?</h2>
       <p>Join thousands of players who have turned their habits into power. Your system is waiting to be activated.</p>
-      <a class="primary-button" href="#register" @click.prevent="scrollToSection('register')">
+      <a class="primary-button" href="#register" @click.prevent="handleNavigate('register')">
         Start Your Journey <span aria-hidden="true">></span>
       </a>
     </section>
   </main>
 
-  <FooterSection :links="navLinks" @navigate="scrollToSection" />
+  <FooterSection :links="navLinks" @navigate="handleNavigate" />
+
+  <!-- System Authorization Modal Overlay -->
+  <Transition name="auth-modal">
+    <div
+      v-if="isAuthModalOpen"
+      class="auth-modal-overlay"
+      @click.self="isAuthModalOpen = false"
+    >
+      <div class="auth-modal-wrapper">
+        <RegistrationForm
+          :show-close="true"
+          @submit="handleRegistration"
+          @close="isAuthModalOpen = false"
+        />
+      </div>
+    </div>
+  </Transition>
 </template>

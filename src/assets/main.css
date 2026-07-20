@@ -490,6 +490,76 @@ input::placeholder {
   text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
 }
 
+/* Auth Close Button */
+.auth-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: rgba(0, 229, 255, 0.08);
+  color: var(--cyan);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-close-btn:hover {
+  background: rgba(0, 229, 255, 0.25);
+  border-color: var(--cyan);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+}
+
+/* Auth Modal Overlay */
+.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 6, 23, 0.85);
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+}
+
+.auth-modal-wrapper {
+  width: min(100%, 450px);
+  position: relative;
+}
+
+.auth-modal-wrapper .register-panel {
+  width: 100%;
+}
+
+/* Modal Vue Animations */
+.auth-modal-enter-active,
+.auth-modal-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.auth-modal-enter-active .auth-modal-wrapper,
+.auth-modal-leave-active .auth-modal-wrapper {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.auth-modal-enter-from,
+.auth-modal-leave-to {
+  opacity: 0;
+}
+
+.auth-modal-enter-from .auth-modal-wrapper,
+.auth-modal-leave-to .auth-modal-wrapper {
+  opacity: 0;
+  transform: scale(0.92) translateY(-20px);
+}
+
 .success-message {
   padding: 20px;
   margin-top: 20px;
