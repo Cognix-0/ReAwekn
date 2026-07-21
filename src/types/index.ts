@@ -46,3 +46,27 @@ export interface FormValidationResult {
     confirmPassword?: string
   }
 }
+
+export interface StatusMetric {
+  id: string
+  label: string
+  value: number
+  change: string
+  color: 'cyan' | 'violet' | 'mint' | 'orange'
+}
+
+export interface WeeklyChartData {
+  day: string
+  xp: number
+  quests: number
+}
+
+export interface NotificationItem {
+  id: string
+  prefix?: string
+  highlight?: string
+  suffix?: string
+  timeAgo: string
+  color: 'cyan' | 'violet' | 'mint' | 'orange'
+}
+

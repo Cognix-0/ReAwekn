@@ -5,6 +5,7 @@ import HeroSection from './components/HeroSection.vue'
 import RegistrationForm from './components/RegistrationForm.vue'
 import ModulesSection from './components/ModulesSection.vue'
 import DashboardPreview from './components/DashboardPreview.vue'
+import StatusPage from './components/StatusPage.vue'
 import FooterSection from './components/FooterSection.vue'
 import type { NavLink, ModuleCard, PlayerStats, ActivityDay, RegistrationPayload } from './types'
 
@@ -70,6 +71,7 @@ const playerStats = reactive<PlayerStats>({
 })
 
 const activeSection = ref('status')
+const currentView = ref<'status' | 'landing'>('status')
 const isAuthModalOpen = ref(false)
 
 function handleGainXp(amount: number) {
@@ -107,11 +109,28 @@ function handleNavigate(sectionId: string) {
     return
   }
 
-  activeSection.value = sectionId
-  const element = document.getElementById(sectionId)
-  if (element) {
-    element.scrollIntoView({ behavior: 'smooth' })
+  if (sectionId === 'status') {
+    currentView.value = 'status'
+    activeSection.value = 'status'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
   }
+
+  if (sectionId === 'home') {
+    currentView.value = 'landing'
+    activeSection.value = 'home'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
+  currentView.value = 'landing'
+  activeSection.value = sectionId
+  setTimeout(() => {
+    const element = document.getElementById(sectionId)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, 100)
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -121,6 +140,8 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 function updateActiveSectionOnScroll() {
+  if (currentView.value === 'status') return
+
   const sections = ['home', 'status', 'quests', 'gates', 'skills', 'system', 'register']
   const scrollPosition = window.scrollY + 200
 
@@ -155,7 +176,11 @@ onUnmounted(() => {
     @navigate="handleNavigate"
   />
 
-  <main>
+  <template v-if="currentView === 'status'">
+    <StatusPage />
+  </template>
+
+  <main v-else>
     <HeroSection @navigate="handleNavigate">
       <template #form>
         <RegistrationForm @submit="handleRegistration" />
