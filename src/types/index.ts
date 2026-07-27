@@ -70,3 +70,20 @@ export interface NotificationItem {
   color: 'cyan' | 'violet' | 'mint' | 'orange'
 }
 
+export interface QuestItem {
+  id: string
+  title: string
+  xp: number
+  difficulty: 'Easy' | 'Medium' | 'Hard'
+  category: string
+  completed: boolean
+}
+
+export interface CompletedQuestItem {
+  id: string
+  title: string
+  xp: number
+  timeAgo: string
+}
+
+

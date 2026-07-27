@@ -6,6 +6,7 @@ import RegistrationForm from './components/RegistrationForm.vue'
 import ModulesSection from './components/ModulesSection.vue'
 import DashboardPreview from './components/DashboardPreview.vue'
 import StatusPage from './components/StatusPage.vue'
+import QuestsPage from './components/QuestsPage.vue'
 import FooterSection from './components/FooterSection.vue'
 import type { NavLink, ModuleCard, PlayerStats, ActivityDay, RegistrationPayload } from './types'
 
@@ -71,7 +72,7 @@ const playerStats = reactive<PlayerStats>({
 })
 
 const activeSection = ref('status')
-const currentView = ref<'status' | 'landing'>('status')
+const currentView = ref<'status' | 'quests' | 'landing'>('status')
 const isAuthModalOpen = ref(false)
 
 function handleGainXp(amount: number) {
@@ -116,6 +117,13 @@ function handleNavigate(sectionId: string) {
     return
   }
 
+  if (sectionId === 'quests') {
+    currentView.value = 'quests'
+    activeSection.value = 'quests'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
   if (sectionId === 'home') {
     currentView.value = 'landing'
     activeSection.value = 'home'
@@ -140,7 +148,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 function updateActiveSectionOnScroll() {
-  if (currentView.value === 'status') return
+  if (currentView.value === 'status' || currentView.value === 'quests') return
 
   const sections = ['home', 'status', 'quests', 'gates', 'skills', 'system', 'register']
   const scrollPosition = window.scrollY + 200
@@ -178,6 +186,10 @@ onUnmounted(() => {
 
   <template v-if="currentView === 'status'">
     <StatusPage />
+  </template>
+
+  <template v-else-if="currentView === 'quests'">
+    <QuestsPage />
   </template>
 
   <main v-else>
