@@ -86,4 +86,28 @@ export interface CompletedQuestItem {
   timeAgo: string
 }
 
+export interface SkillItem {
+  id: string
+  name: string
+  icon: string
+  subtitle: string
+  description: string
+  level: number
+  currentXp: number
+  maxXp: number
+  color: 'cyan' | 'violet' | 'mint' | 'orange' | 'blue' | 'pink'
+}
+
+export interface GateItem {
+  id: string
+  rank: string
+  icon: string
+  title: string
+  description: string
+  rewardXp: string
+  locked: boolean
+}
+
+
+
 
