@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useStats } from '../composables/useStats'
 import type { WeeklyChartData, NotificationItem } from '../types'
 
-const activeTab = ref('status')
 const { vitality, mind, productivity, social } = useStats()
 
 const weeklyChartData = ref<WeeklyChartData[]>([
@@ -50,10 +49,6 @@ const notifications = ref<NotificationItem[]>([
     color: 'orange'
   }
 ])
-
-function selectTab(tabId: string) {
-  activeTab.value = tabId
-}
 </script>
 
 <template>
@@ -94,89 +89,6 @@ function selectTab(tabId: string) {
               <div class="h-full rounded-full bg-gradient-to-r from-cyan via-violet to-cyan shadow-[0_0_10px_#00e5ff]" style="width: 87.6%"></div>
             </div>
           </div>
-        </div>
-
-        <!-- CORE Menu Section -->
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[10px] font-bold tracking-[2px] text-muted/50 uppercase px-3 mb-1">CORE</span>
-          
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'status' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('status')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span class="text-cyan">⚡</span> Status
-            </span>
-          </button>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'quests' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('quests')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>📋</span> Quests
-            </span>
-            <span class="px-2 py-0.5 text-[11px] rounded-full bg-cyan/20 text-cyan border border-cyan/30">3</span>
-          </button>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'gates' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('gates')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>🌀</span> Gates
-            </span>
-            <span class="px-2 py-0.5 text-[11px] rounded-full bg-cyan/20 text-cyan border border-cyan/30">2</span>
-          </button>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'skills' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('skills')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>🧠</span> Skills
-            </span>
-          </button>
-        </div>
-
-        <!-- SYSTEM Menu Section -->
-        <div class="flex flex-col gap-1.5 mt-2">
-          <span class="text-[10px] font-bold tracking-[2px] text-muted/50 uppercase px-3 mb-1">SYSTEM</span>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'system' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('system')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>⚙️</span> System
-            </span>
-          </button>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'notifications' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('notifications')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>🔔</span> Notifications
-            </span>
-            <span class="px-2 py-0.5 text-[11px] rounded-full bg-cyan/20 text-cyan border border-cyan/30">5</span>
-          </button>
-
-          <button
-            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 font-orbitron text-xs font-bold tracking-wider cursor-pointer"
-            :class="activeTab === 'settings' ? 'border border-cyan/50 bg-cyan/15 text-cyan shadow-[0_0_15px_rgba(0,229,255,0.2)]' : 'border border-transparent text-muted hover:text-text hover:bg-white/5'"
-            @click="selectTab('settings')"
-          >
-            <span class="flex items-center gap-2.5">
-              <span>⚙️</span> Settings
-            </span>
-          </button>
         </div>
 
       </aside>
