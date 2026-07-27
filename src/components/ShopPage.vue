@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useAuth } from '../composables/useAuth'
+import { useStats } from '../composables/useStats'
 import type { ProductItem, ProductsResponse } from '../types'
 
 const products = ref<ProductItem[]>([])
@@ -22,60 +24,15 @@ const errorMessage = ref<string>('')
 
 // Details modal state
 const selectedProduct = ref<ProductItem | null>(null)
+const installSuccessMessage = ref<string>('')
 
-// Auth state
-const username = ref<string>('emilys') // Default DummyJSON user
-const password = ref<string>('emilyspass') // Default DummyJSON pass
-const loginLoading = ref<boolean>(false)
-const loginError = ref<string>('')
-const isLoggedIn = ref<boolean>(false)
-const authToken = ref<string>('')
+// Global composables
+const { isLoggedIn, logout } = useAuth()
+const { increaseStat } = useStats()
 
 onMounted(() => {
   fetchProducts()
-  checkLocalToken()
 })
-
-function checkLocalToken() {
-  const token = localStorage.getItem('auth_token')
-  if (token) {
-    authToken.value = token
-    isLoggedIn.value = true
-  }
-}
-
-async function handleLogin() {
-  loginLoading.value = true
-  loginError.value = ''
-  try {
-    const res = await fetch('https://dummyjson.com/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: username.value,
-        password: password.value,
-        expiresInMins: 30
-      })
-    })
-    if (!res.ok) {
-      throw new Error('Authentication failed. Check credentials.')
-    }
-    const data = await res.json()
-    authToken.value = data.token
-    localStorage.setItem('auth_token', data.token)
-    isLoggedIn.value = true
-  } catch (err: any) {
-    loginError.value = err.message || 'Login failed'
-  } finally {
-    loginLoading.value = false
-  }
-}
-
-function handleLogout() {
-  localStorage.removeItem('auth_token')
-  authToken.value = ''
-  isLoggedIn.value = false
-}
 
 async function fetchProducts(category: string = '', search: string = '') {
   loading.value = true
@@ -118,10 +75,34 @@ function handleSearch() {
 
 function openDetails(product: ProductItem) {
   selectedProduct.value = product
+  installSuccessMessage.value = ''
 }
 
 function closeDetails() {
   selectedProduct.value = null
+  installSuccessMessage.value = ''
+}
+
+function getStatContribution(category: string) {
+  if (category === 'beauty' || category === 'fragrances') {
+    return { label: 'Social Points', boost: 15, color: 'text-amber-400' }
+  } else if (category === 'laptops') {
+    return { label: 'Productivity Points', boost: 20, color: 'text-mint' }
+  } else if (category === 'groceries' || category === 'kitchen-accessories') {
+    return { label: 'Vitality Points', boost: 10, color: 'text-cyan' }
+  } else {
+    return { label: 'Mind Points', boost: 12, color: 'text-violet' }
+  }
+}
+
+function handleInstallSpec(product: ProductItem) {
+  const stat = getStatContribution(product.category)
+  increaseStat(product.category, stat.boost)
+  installSuccessMessage.value = `UPGRADE INSTALLED: +${stat.boost} ${stat.label.toUpperCase()}!`
+  
+  setTimeout(() => {
+    closeDetails()
+  }, 1800)
 }
 </script>
 
@@ -135,46 +116,25 @@ function closeDetails() {
           <h1 class="font-orbitron font-black text-2xl md:text-3xl text-text tracking-[2.5px] uppercase">
             SYSTEM STORE
           </h1>
-          <p class="text-muted text-sm mt-0.5">Exchange credits for system upgrades and booster packs (Powered by DummyJSON)</p>
+          <p class="text-muted text-sm mt-0.5">Acquire items that boost your real-world growth parameters (Powered by DummyJSON)</p>
         </div>
 
-        <!-- Auth Section -->
+        <!-- Auth Status Bar (Strictly reads from System Authorization) -->
         <div class="self-start md:self-center">
-          <div v-if="isLoggedIn" class="flex items-center gap-3 bg-[#060a1a]/80 p-2.5 rounded-xl border border-cyan/25">
+          <div v-if="isLoggedIn" class="flex items-center gap-3 bg-[#060a1a]/85 p-3 rounded-xl border border-cyan/25 shadow-[0_0_15px_rgba(0,229,255,0.1)]">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan animate-pulse"></span>
-            <span class="text-xs font-bold text-cyan tracking-wider">SECURE LINK ESTABLISHED</span>
+            <span class="text-xs font-bold text-cyan tracking-wider">SECURE CONNECTION ACTIVE</span>
             <button
-              class="px-3 py-1 rounded bg-red-600/20 text-red-400 border border-red-500/30 text-[10px] font-bold tracking-widest uppercase hover:bg-red-500/10 cursor-pointer"
-              @click="handleLogout"
+              class="px-3 py-1 rounded bg-red-600/25 text-red-400 border border-red-500/35 text-[10px] font-bold tracking-widest uppercase hover:bg-red-500/10 cursor-pointer transition-all"
+              @click="logout"
             >
-              Log Out
+              Disconnect
             </button>
           </div>
           
-          <div v-else class="flex flex-col gap-1.5 bg-[#060a1a]/80 p-3 rounded-xl border border-violet/25 max-w-[280px]">
-            <span class="text-[10px] text-muted font-bold tracking-wider uppercase">AUTHENTICATION SIMULATION</span>
-            <div class="flex gap-2">
-              <input
-                v-model="username"
-                type="text"
-                placeholder="Username"
-                class="w-1/2 px-2 py-1 bg-black/40 border border-white/10 rounded text-xs text-text focus:border-violet focus:outline-none"
-              />
-              <input
-                v-model="password"
-                type="password"
-                placeholder="Password"
-                class="w-1/2 px-2 py-1 bg-black/40 border border-white/10 rounded text-xs text-text focus:border-violet focus:outline-none"
-              />
-            </div>
-            <button
-              class="w-full py-1 text-center rounded bg-violet/25 text-violet border border-violet/30 text-[10px] font-bold tracking-widest uppercase hover:bg-violet/10 cursor-pointer disabled:opacity-50"
-              :disabled="loginLoading"
-              @click="handleLogin"
-            >
-              {{ loginLoading ? 'AUTHENTICATING...' : 'ESTABLISH LINK' }}
-            </button>
-            <span v-if="loginError" class="text-[9px] text-red-400 font-bold block">{{ loginError }}</span>
+          <div v-else class="flex items-center gap-3 bg-red-950/20 p-3 rounded-xl border border-red-500/25">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-xs font-bold text-red-400 tracking-wider">OFFLINE MODE: AUTHENTICATE VIA SYSTEM NAV BAR</span>
           </div>
         </div>
       </div>
@@ -207,7 +167,7 @@ function closeDetails() {
             <div class="hud-bracket br !w-2 !h-2"></div>
             
             <h3 class="font-orbitron font-extrabold text-[11px] tracking-[1.8px] text-violet uppercase mb-4">
-              UPGRADE CATEGORIES
+              GROWTH BOOSTERS
             </h3>
 
             <div class="flex flex-col gap-1.5">
@@ -259,8 +219,17 @@ function closeDetails() {
                 <div class="w-full aspect-[4/3] rounded-xl overflow-hidden border border-white/5 bg-black/35 mb-4 flex items-center justify-center p-4 relative">
                   <img :src="prod.thumbnail" :alt="prod.title" class="max-w-full max-h-full object-contain" />
                   
-                  <span class="absolute top-3 right-3 bg-cyan/15 border border-cyan/35 text-[9px] font-black text-cyan px-2 py-0.5 rounded font-orbitron uppercase">
-                    ⭐ {{ prod.rating }}
+                  <!-- Stat Benefit Kicker -->
+                  <span
+                    class="absolute bottom-3 left-3 px-2 py-0.5 rounded text-[8px] font-black uppercase font-orbitron border"
+                    :class="[
+                      prod.category === 'beauty' || prod.category === 'fragrances' ? 'bg-amber-500/15 border-amber-500/35 text-amber-400' : '',
+                      prod.category === 'laptops' ? 'bg-mint/15 border-mint/35 text-mint' : '',
+                      prod.category === 'groceries' || prod.category === 'kitchen-accessories' ? 'bg-cyan/15 border-cyan/35 text-cyan' : '',
+                      prod.category !== 'beauty' && prod.category !== 'fragrances' && prod.category !== 'laptops' && prod.category !== 'groceries' && prod.category !== 'kitchen-accessories' ? 'bg-violet/15 border-violet/35 text-violet' : ''
+                    ]"
+                  >
+                    +{{ getStatContribution(prod.category).boost }} {{ getStatContribution(prod.category).label.split(' ')[0] }}
                   </span>
                 </div>
 
@@ -355,8 +324,10 @@ function closeDetails() {
                 <span class="font-bold text-cyan">⭐ {{ selectedProduct.rating }}</span>
               </div>
               <div class="flex justify-between border-b border-white/5 pb-1">
-                <span class="text-muted">Warranty</span>
-                <span class="font-bold text-text">{{ selectedProduct.warrantyInformation }}</span>
+                <span class="text-muted">Parameter Boost</span>
+                <span class="font-black uppercase" :class="getStatContribution(selectedProduct.category).color">
+                  +{{ getStatContribution(selectedProduct.category).boost }} {{ getStatContribution(selectedProduct.category).label }}
+                </span>
               </div>
             </div>
           </div>
@@ -365,6 +336,11 @@ function closeDetails() {
           <p class="text-muted text-xs leading-relaxed mb-6">
             {{ selectedProduct.description }}
           </p>
+
+          <!-- Success Alert Message -->
+          <div v-if="installSuccessMessage" class="p-3 border border-mint/20 bg-mint/5 rounded-lg text-center font-orbitron font-bold text-xs text-mint uppercase tracking-wider animate-pulse mb-6">
+            {{ installSuccessMessage }}
+          </div>
 
           <!-- Reviews list -->
           <div v-if="selectedProduct.reviews && selectedProduct.reviews.length" class="mb-6">
@@ -394,9 +370,10 @@ function closeDetails() {
             </div>
 
             <button
-              class="primary-button !min-h-[46px] px-8 shadow-cyan-glow tracking-[1.5px]"
+              class="primary-button !min-h-[46px] px-8 shadow-cyan-glow tracking-[1.5px] disabled:opacity-50 disabled:cursor-not-allowed"
               type="button"
-              @click="closeDetails"
+              :disabled="installSuccessMessage !== ''"
+              @click="handleInstallSpec(selectedProduct)"
             >
               INSTALL SPEC
             </button>

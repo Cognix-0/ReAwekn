@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useStats } from '../composables/useStats'
 import type { WeeklyChartData, NotificationItem } from '../types'
 
 const activeTab = ref('status')
+const { vitality, mind, productivity, social } = useStats()
 
 const weeklyChartData = ref<WeeklyChartData[]>([
   { day: 'MON', xp: 45, quests: 35 },
@@ -202,10 +204,10 @@ function selectTab(tabId: string) {
           <div class="p-5 rounded-2xl border border-cyan/30 bg-[#060a1a]/70 backdrop-blur-md shadow-[0_0_20px_rgba(0,229,255,0.08)]">
             <span class="block text-[11px] font-bold tracking-[1.8px] text-muted uppercase mb-3">VITALITY</span>
             <div class="font-orbitron font-black text-4xl text-cyan tracking-wider mb-3 drop-shadow-[0_0_12px_rgba(0,229,255,0.6)]">
-              87
+              {{ vitality }}
             </div>
             <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
-              <div class="h-full rounded-full bg-gradient-to-r from-cyan to-cyan/80 shadow-[0_0_8px_#00e5ff]" style="width: 87%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-cyan to-cyan/80 shadow-[0_0_8px_#00e5ff]" :style="{ width: vitality + '%' }"></div>
             </div>
             <span class="text-xs font-semibold text-cyan/90">↑ +4 this week</span>
           </div>
@@ -214,10 +216,10 @@ function selectTab(tabId: string) {
           <div class="p-5 rounded-2xl border border-violet/30 bg-[#060a1a]/70 backdrop-blur-md shadow-[0_0_20px_rgba(124,77,255,0.08)]">
             <span class="block text-[11px] font-bold tracking-[1.8px] text-muted uppercase mb-3">MIND</span>
             <div class="font-orbitron font-black text-4xl text-violet tracking-wider mb-3 drop-shadow-[0_0_12px_rgba(124,77,255,0.6)]">
-              74
+              {{ mind }}
             </div>
             <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
-              <div class="h-full rounded-full bg-gradient-to-r from-violet to-violet/80 shadow-[0_0_8px_#7c4dff]" style="width: 74%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-violet to-violet/80 shadow-[0_0_8px_#7c4dff]" :style="{ width: mind + '%' }"></div>
             </div>
             <span class="text-xs font-semibold text-violet/90">↑ +7 this week</span>
           </div>
@@ -226,10 +228,10 @@ function selectTab(tabId: string) {
           <div class="p-5 rounded-2xl border border-mint/30 bg-[#060a1a]/70 backdrop-blur-md shadow-[0_0_20px_rgba(37,245,174,0.08)]">
             <span class="block text-[11px] font-bold tracking-[1.8px] text-muted uppercase mb-3">PRODUCTIVITY</span>
             <div class="font-orbitron font-black text-4xl text-mint tracking-wider mb-3 drop-shadow-[0_0_12px_rgba(37,245,174,0.6)]">
-              92
+              {{ productivity }}
             </div>
             <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
-              <div class="h-full rounded-full bg-gradient-to-r from-mint to-mint/80 shadow-[0_0_8px_#25f5ae]" style="width: 92%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-mint to-mint/80 shadow-[0_0_8px_#25f5ae]" :style="{ width: productivity + '%' }"></div>
             </div>
             <span class="text-xs font-semibold text-mint/90">↑ +12 this week</span>
           </div>
@@ -238,10 +240,10 @@ function selectTab(tabId: string) {
           <div class="p-5 rounded-2xl border border-amber-500/30 bg-[#060a1a]/70 backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.08)]">
             <span class="block text-[11px] font-bold tracking-[1.8px] text-muted uppercase mb-3">SOCIAL</span>
             <div class="font-orbitron font-black text-4xl text-amber-400 tracking-wider mb-3 drop-shadow-[0_0_12px_rgba(245,158,11,0.6)]">
-              61
+              {{ social }}
             </div>
             <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 shadow-[0_0_8px_#f59e0b]" style="width: 61%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 shadow-[0_0_8px_#f59e0b]" :style="{ width: social + '%' }"></div>
             </div>
             <span class="text-xs font-semibold text-amber-400/90">↓ -2 this week</span>
           </div>

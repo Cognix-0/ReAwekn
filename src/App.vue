@@ -12,6 +12,7 @@ import GatesPage from './components/GatesPage.vue'
 import SystemPage from './components/SystemPage.vue'
 import ShopPage from './components/ShopPage.vue'
 import FooterSection from './components/FooterSection.vue'
+import { useAuth } from './composables/useAuth'
 import type { NavLink, ModuleCard, PlayerStats, ActivityDay, RegistrationPayload } from './types'
 
 const navLinks: NavLink[] = [
@@ -104,8 +105,21 @@ function handleCompleteQuest() {
   }
 }
 
-function handleRegistration(payload: RegistrationPayload & { mode?: 'login' | 'register' }) {
+const { login: performAuthLogin, checkLocalToken } = useAuth()
+
+async function handleRegistration(payload: RegistrationPayload & { mode?: 'login' | 'register' }) {
   console.log('Player Authentication/Registration:', payload.email, payload.mode)
+  
+  if (payload.mode === 'login') {
+    try {
+      const username = payload.email.includes('@') ? payload.email.split('@')[0] : payload.email
+      await performAuthLogin(username, payload.password)
+    } catch (e) {
+      console.warn('DummyJSON authentication failed, proceeding with normal simulation.', e)
+    }
+  }
+
+  isAuthModalOpen.value = false
   handleGainXp(500)
 }
 
@@ -208,6 +222,7 @@ function updateActiveSectionOnScroll() {
 }
 
 onMounted(() => {
+  checkLocalToken()
   window.addEventListener('scroll', updateActiveSectionOnScroll, { passive: true })
   window.addEventListener('keydown', handleKeydown)
 })
