@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import type { GateItem } from '../types'
 
 const gates = ref<GateItem[]>([
@@ -9,6 +9,12 @@ const gates = ref<GateItem[]>([
     icon: '🚶',
     title: 'Walker\'s Beginning',
     description: 'Establish a basic daily walking habit. Complete 7,000 steps for 5 consecutive days to clear this gate.',
+    fullDescription: 'Start your ascension with a simple physical routine. Building foundational habits is the key to unlocking higher tiers.',
+    requirements: [
+      'Walk at least 7,000 steps daily for 5 consecutive days',
+      'Track step count using a fitness app or device',
+      'Drink at least 2 liters of water daily during this period'
+    ],
     rewardXp: '+150 XP',
     locked: false
   },
@@ -18,6 +24,12 @@ const gates = ref<GateItem[]>([
     icon: '📚',
     title: 'Scholar\'s Path',
     description: 'Dedicate 1 hour daily to focused learning for 14 days. Books, courses, or skill practice all count.',
+    fullDescription: 'Expand your intellectual capacity. Consistent mental exercises form the bedrock of rapid level ascension.',
+    requirements: [
+      'Spend 1 hour daily on focused learning (no multitasking)',
+      'Read a book, watch a technical course, or practice a cognitive skill',
+      'Take summarized notes for every session completed'
+    ],
     rewardXp: '+400 XP',
     locked: false
   },
@@ -27,6 +39,12 @@ const gates = ref<GateItem[]>([
     icon: '⚡',
     title: 'Iron Discipline',
     description: 'Complete your full daily routine without skipping for 21 days. A test of true consistency and willpower.',
+    fullDescription: 'Consistency is the difference between a novice and a master. Eliminate skipped days and execute your routine.',
+    requirements: [
+      'Execute your full daily morning and evening routines without failure',
+      'Log habit completion status before 11 PM each night',
+      'Limit leisure screen time to under 2 hours daily for 21 days'
+    ],
     rewardXp: '+750 XP',
     locked: false
   },
@@ -36,6 +54,13 @@ const gates = ref<GateItem[]>([
     icon: '🧠',
     title: 'Mind Fortress',
     description: 'Meditate daily for 30 days, journal every morning, and complete 3 mental skill-building sessions per week.',
+    fullDescription: 'Forge an unbreakable mental foundation. This gate demands consistency, self-reflection, and active pursuit of cognitive growth over 30 full days.',
+    requirements: [
+      'Meditate for at least 15 minutes every single day for 30 days',
+      'Write a morning journal entry every day (minimum 5 sentences)',
+      'Complete 3 mental skill-building sessions per week (reading, puzzles, learning)',
+      'Avoid social media for the first 2 hours after waking for all 30 days'
+    ],
     rewardXp: '+1,200 XP',
     locked: false
   },
@@ -45,6 +70,12 @@ const gates = ref<GateItem[]>([
     icon: '👑',
     title: 'Shadow Monarch Gate',
     description: 'The ultimate gate. Complete all stats to 80+, clear all lower rank gates, and maintain a 60-day streak.',
+    fullDescription: 'The ultimate test of a player. Synchronize all dimensions of life — physical, mental, and productive — to achieve monarch status.',
+    requirements: [
+      'Maintain all metric scores (Vitality, Mind, Productivity) at 80% or above',
+      'Successfully clear all previous rank gates (E, C, B, A)',
+      'Keep a daily habit log streak active for 60 consecutive days'
+    ],
     rewardXp: '+5,000 XP',
     locked: false
   },
@@ -58,6 +89,31 @@ const gates = ref<GateItem[]>([
     locked: true
   }
 ])
+
+const selectedGate = ref<GateItem | null>(null)
+
+function openGateDetails(gate: GateItem) {
+  if (gate.locked) return
+  selectedGate.value = gate
+}
+
+function closeGateDetails() {
+  selectedGate.value = null
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && selectedGate.value) {
+    closeGateDetails()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <template>
@@ -163,6 +219,7 @@ const gates = ref<GateItem[]>([
                 'border-violet/50 text-violet hover:bg-violet/10 hover:shadow-[0_0_12px_rgba(124,77,255,0.35)]': gate.rank === '✦ A-RANK',
                 'border-amber-500/50 text-amber-400 hover:bg-amber-500/10 hover:shadow-[0_0_12px_rgba(245,158,11,0.35)]': gate.rank === '⚔ S-RANK'
               }"
+              @click="openGateDetails(gate)"
             >
               VIEW DETAILS
             </button>
@@ -179,5 +236,97 @@ const gates = ref<GateItem[]>([
       </div>
 
     </div>
+
+    <!-- Gate Details Popup Overlay Modal -->
+    <Transition name="auth-modal">
+      <div
+        v-if="selectedGate"
+        class="fixed inset-0 z-[1000] grid place-items-center p-6 bg-[#030617]/85 backdrop-blur-md overflow-y-auto"
+        @click.self="closeGateDetails"
+      >
+        <div class="relative w-full max-w-[500px] p-8 md:p-9 rounded-[18px] border border-cyan/25 bg-[#060a1a]/90 backdrop-blur-xl shadow-card-glow">
+          <!-- Close Button -->
+          <button
+            class="auth-close-btn"
+            type="button"
+            aria-label="Close gate details"
+            @click="closeGateDetails"
+          >
+            ✕
+          </button>
+
+          <!-- HUD Corner Brackets -->
+          <div class="hud-bracket tl" aria-hidden="true"></div>
+          <div class="hud-bracket tr" aria-hidden="true"></div>
+          <div class="hud-bracket bl" aria-hidden="true"></div>
+          <div class="hud-bracket br" aria-hidden="true"></div>
+
+          <!-- Top glowing accent line -->
+          <div class="panel-accent"></div>
+
+          <!-- Rank outline badge -->
+          <div class="mb-5 flex justify-start">
+            <span
+              class="px-2.5 py-0.5 text-[9px] font-black tracking-widest rounded border font-orbitron uppercase"
+              :class="{
+                'bg-blue-600/10 text-blue-400 border-blue-500/30': selectedGate.rank === 'E-RANK',
+                'bg-mint/10 text-mint border-mint/30': selectedGate.rank === 'C-RANK',
+                'bg-cyan/10 text-cyan border-cyan/30': selectedGate.rank === '★ B-RANK',
+                'bg-violet/10 text-violet border-violet/30': selectedGate.rank === '✦ A-RANK',
+                'bg-amber-500/10 text-amber-400 border-amber-500/30': selectedGate.rank === '⚔ S-RANK'
+              }"
+            >
+              {{ selectedGate.rank }} GATE
+            </span>
+          </div>
+
+          <!-- Title & Description -->
+          <h2 class="font-orbitron font-black text-2xl text-text tracking-wide mb-3 uppercase leading-tight">
+            {{ selectedGate.title }}
+          </h2>
+          <p class="text-muted text-sm leading-relaxed mb-6">
+            {{ selectedGate.fullDescription || selectedGate.description }}
+          </p>
+
+          <!-- Completion Requirements -->
+          <div class="mb-7">
+            <h3 class="font-orbitron font-extrabold text-[11px] tracking-[1.8px] text-violet uppercase mb-4">
+              COMPLETION REQUIREMENTS
+            </h3>
+            <div class="flex flex-col gap-3.5">
+              <div
+                v-for="(req, index) in selectedGate.requirements"
+                :key="index"
+                class="flex items-start gap-3.5"
+              >
+                <!-- Custom Hex index circle -->
+                <span class="w-6 h-6 rounded border border-cyan/40 bg-cyan/10 text-cyan flex items-center justify-center font-orbitron font-bold text-[10px] shrink-0">
+                  0{{ index + 1 }}
+                </span>
+                <span class="text-muted text-sm leading-relaxed">{{ req }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer details and Accept -->
+          <div class="flex items-center justify-between pt-5 border-t border-white/5">
+            <div>
+              <span class="block text-[9px] text-muted/50 font-bold uppercase tracking-wider mb-1">COMPLETION REWARD</span>
+              <strong class="font-orbitron text-lg tracking-wider text-cyan drop-shadow-[0_0_8px_#00e5ff]">
+                {{ selectedGate.rewardXp }}
+              </strong>
+            </div>
+
+            <button
+              class="primary-button !min-h-[48px] px-8 shadow-cyan-glow tracking-[1.5px]"
+              type="button"
+              @click="closeGateDetails"
+            >
+              ACCEPT GATE
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>

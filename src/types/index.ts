@@ -104,9 +104,94 @@ export interface GateItem {
   icon: string
   title: string
   description: string
+  fullDescription?: string
+  requirements?: string[]
   rewardXp: string
   locked: boolean
 }
+
+export interface SystemMission {
+  id: string
+  title: string
+  progress: number
+  statusText: string
+  icon: string
+  color: 'cyan' | 'violet' | 'mint' | 'orange'
+}
+
+export interface SystemGate {
+  id: string
+  rank: string
+  title: string
+  currentDays: number
+  totalDays: number
+  color: 'cyan' | 'violet' | 'mint'
+}
+
+export interface SystemNotification {
+  id: string
+  title: string
+  description: string
+  timeAgo: string
+  icon: string
+  color: 'cyan' | 'violet' | 'mint' | 'orange'
+}
+
+export interface ProductDimensions {
+  width: number
+  height: number
+  depth: number
+}
+
+export interface ProductReview {
+  rating: number
+  comment: string
+  date: string
+  reviewerName: string
+  reviewerEmail: string
+}
+
+export interface ProductMeta {
+  createdAt: string
+  updatedAt: string
+  barcode: string
+  qrCode: string
+}
+
+export interface ProductItem {
+  id: number
+  title: string
+  description: string
+  category: string
+  price: number
+  discountPercentage: number
+  rating: number
+  stock: number
+  tags: string[]
+  brand?: string
+  sku: string
+  weight: number
+  dimensions: ProductDimensions
+  warrantyInformation: string
+  shippingInformation: string
+  availabilityStatus: string
+  reviews: ProductReview[]
+  returnPolicy: string
+  minimumOrderQuantity: number
+  meta: ProductMeta
+  images: string[]
+  thumbnail: string
+}
+
+export interface ProductsResponse {
+  products: ProductItem[]
+  total: number
+  skip: number
+  limit: number
+}
+
+
+
 
 
 

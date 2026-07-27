@@ -9,6 +9,8 @@ import StatusPage from './components/StatusPage.vue'
 import QuestsPage from './components/QuestsPage.vue'
 import SkillsPage from './components/SkillsPage.vue'
 import GatesPage from './components/GatesPage.vue'
+import SystemPage from './components/SystemPage.vue'
+import ShopPage from './components/ShopPage.vue'
 import FooterSection from './components/FooterSection.vue'
 import type { NavLink, ModuleCard, PlayerStats, ActivityDay, RegistrationPayload } from './types'
 
@@ -18,6 +20,7 @@ const navLinks: NavLink[] = [
   { id: 'gates', label: 'Gates', href: '#gates' },
   { id: 'skills', label: 'Skills', href: '#skills' },
   { id: 'system', label: 'System', href: '#system' },
+  { id: 'shop', label: 'Shop', href: '#shop' },
   { id: 'register', label: 'Enter System', href: '#register', isCta: true }
 ]
 
@@ -74,7 +77,7 @@ const playerStats = reactive<PlayerStats>({
 })
 
 const activeSection = ref('status')
-const currentView = ref<'status' | 'quests' | 'skills' | 'gates' | 'landing'>('status')
+const currentView = ref<'status' | 'quests' | 'skills' | 'gates' | 'system' | 'shop' | 'landing'>('status')
 const isAuthModalOpen = ref(false)
 
 function handleGainXp(amount: number) {
@@ -140,6 +143,20 @@ function handleNavigate(sectionId: string) {
     return
   }
 
+  if (sectionId === 'system') {
+    currentView.value = 'system'
+    activeSection.value = 'system'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
+  if (sectionId === 'shop') {
+    currentView.value = 'shop'
+    activeSection.value = 'shop'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
   if (sectionId === 'home') {
     currentView.value = 'landing'
     activeSection.value = 'home'
@@ -168,11 +185,13 @@ function updateActiveSectionOnScroll() {
     currentView.value === 'status' ||
     currentView.value === 'quests' ||
     currentView.value === 'skills' ||
-    currentView.value === 'gates'
+    currentView.value === 'gates' ||
+    currentView.value === 'system' ||
+    currentView.value === 'shop'
   )
     return
 
-  const sections = ['home', 'status', 'quests', 'gates', 'skills', 'system', 'register']
+  const sections = ['home', 'status', 'quests', 'gates', 'skills', 'system', 'shop', 'register']
   const scrollPosition = window.scrollY + 200
 
   for (const sectionId of sections) {
@@ -220,6 +239,14 @@ onUnmounted(() => {
 
   <template v-else-if="currentView === 'gates'">
     <GatesPage />
+  </template>
+
+  <template v-else-if="currentView === 'system'">
+    <SystemPage />
+  </template>
+
+  <template v-else-if="currentView === 'shop'">
+    <ShopPage />
   </template>
 
   <main v-else>

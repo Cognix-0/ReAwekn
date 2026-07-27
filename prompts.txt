@@ -1,0 +1,25 @@
+The aim 01: Stage, commit, and push repository to GitHub remote origin
+Actual prompt: git remote add origin https://github.com/Cognix-0/ReAwekn.git
+git branch -M main
+git push -u origin main
+
+The aim 02: Switch application template styling from custom CSS to Tailwind CSS utility framework
+Actual prompt: use tailwind css isted of normal. css
+
+The aim 03: Build the main gamified Quest Log dashboard view with 3 columns layout (Daily, Weekly, Completed)
+Actual prompt: build this part quests
+
+The aim 04: Build the Skill Tree dashboard view featuring interactive skill cards and SVG-based radar chart
+Actual prompt: build skilsl apge
+
+The aim 05: Build the Gate Registry page layout with multiple Rank challenges (E to S rank)
+Actual prompt: rmeove tj fade above thsi page an build me page
+
+The aim 06: Implement the Gate detail requirements popup modal overlay inside Gates Page
+Actual prompt: after clicking one gate it should do like this
+
+The aim 07: Build the System Control command center panel page featuring progress rows and session terminal logs
+Actual prompt: System page should lokk like this
+
+The aim 08: Integrate DummyJSON e-commerce product catalog search, category filters, spec details modal, and secure JWT login simulation
+Actual prompt: add requitrems in this pdf to mt project dummt jason is a must and tell me how to use them to demostre it and generete requtrmets if other hungs like read ne and report gen ai uage build it lki i buid thu aslking questin from ai
